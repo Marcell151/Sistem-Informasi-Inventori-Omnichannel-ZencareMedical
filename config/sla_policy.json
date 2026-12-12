@@ -1,0 +1,16 @@
+{
+    "holiday": {
+        "enabled": false,
+        "start_date": "",
+        "end_date": "",
+        "reason": "",
+        "updated_at": ""
+    },
+    "extensions": {
+        "WEB-DEMO-EXT-PACK": {
+            "alasan": "Antrean pengemasan pesanan sedang padat",
+            "oleh": "Admin Toko",
+            "waktu": "2026-12-08 03:58:56"
+        }
+    }
+}

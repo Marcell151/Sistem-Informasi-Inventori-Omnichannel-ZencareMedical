@@ -1,0 +1,182 @@
+<?php
+// File: login_customer.php – E-Commerce Customer Login (Pharmify Account Style - Reference 5)
+session_start();
+require_once __DIR__ . '/config/config.php';
+require_once __DIR__ . '/config/koneksi.php';
+
+$redirect = trim($_GET['redirect'] ?? $_POST['redirect'] ?? '');
+$targetUrl = 'ecommerce/index.php';
+if ($redirect === 'checkout' || $redirect === 'zencare_checkout.php' || $redirect === 'ecommerce/zencare_checkout.php') {
+    $targetUrl = 'ecommerce/zencare_checkout.php';
+} elseif (!empty($redirect) && !preg_match('/^https?:\/\//i', $redirect)) {
+    $targetUrl = ltrim($redirect, '/');
+}
+
+if (isset($_SESSION['user_id'])) {
+    header('Location: ' . $targetUrl);
+    exit;
+}
+
+$error = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $username = trim($_POST['username'] ?? '');
+    $password = $_POST['password'] ?? '';
+    
+    if ($username && $password) {
+        $stmt = $pdo->prepare("SELECT id, username, password, nama_lengkap, role, is_active FROM users WHERE username = ?");
+        $stmt->execute([$username]);
+        $user = $stmt->fetch();
+        
+        if ($user && password_verify($password, $user['password'])) {
+            if ($user['is_active']) {
+                if ($user['role'] === 'pelanggan') {
+                    $_SESSION['user_id'] = $user['id'];
+                    $_SESSION['username'] = $user['username'];
+                    $_SESSION['nama_lengkap'] = $user['nama_lengkap'];
+                    $_SESSION['role'] = $user['role'];
+                    
+                    header('Location: ' . $targetUrl);
+                    exit;
+                } else {
+                    $error = "Akun ini terdaftar sebagai staf medis. Silakan login melalui halaman Admin.";
+                }
+            } else {
+                $error = "Akun Anda sedang dinonaktifkan.";
+            }
+        } else {
+            $error = "Username atau kata sandi salah.";
+        }
+    } else {
+        $error = "Mohon isi username dan kata sandi.";
+    }
+}
+?>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masuk Pelanggan – ZenCare Medical Store</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
+            colors: { zc: '#1a75d2', zcHv: '#1562b3', zcLt: '#eef6fb', zcBrd: '#e2e8f0', zcTxt: '#0f2d5a', zcMut: '#64748b' }
+          }
+        }
+      }
+    </script>
+    <style>
+        .pharmify-banner {
+            background: linear-gradient(90deg, #092340 0%, #0f355e 50%, #0a2646 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .pharmify-banner::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            opacity: 0.14;
+            background-image: url("data:image/svg+xml,%3Csvg width='180' height='180' viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%237dd3fc' stroke-width='1.5'%3E%3Cpolygon points='45,15 75,32 75,68 45,85 15,68 15,32'/%3E%3Cpolygon points='105,50 135,67 135,103 105,120 75,103 75,67'/%3E%3Ccircle cx='45' cy='15' r='3' fill='%2338bdf8'/%3E%3Ccircle cx='135' cy='67' r='3.5' fill='%2338bdf8'/%3E%3Ccircle cx='75' cy='103' r='2.5' fill='%23ffffff'/%3E%3C/g%3E%3C/svg%3E");
+            background-size: 220px 220px;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased bg-white text-[#1e293b] min-h-screen flex flex-col">
+
+    <!-- Top Announcement Bar -->
+    <div class="bg-[#0b2545] text-white text-[11px] font-medium py-2 px-4">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1 text-center sm:text-left">
+            <span>ZenCare Medical Store &mdash; ZenCare Medical Obat &amp; Alat Kesehatan</span>
+            <a href="ecommerce/index.php" class="text-sky-200 hover:text-white transition font-semibold">&larr; Kembali ke Katalog Toko</a>
+        </div>
+    </div>
+
+    <!-- Minimal Storefront Header -->
+    <header class="bg-white border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 lg:px-8 h-20 flex items-center justify-between">
+            <nav class="hidden md:flex items-center gap-6 text-[13px] font-semibold text-[#0f2d5a]">
+                <a href="ecommerce/index.php" class="hover:text-[#1a75d2] transition">Beranda</a>
+                <a href="ecommerce/kategori.php" class="hover:text-[#1a75d2] transition">Katalog</a>
+                <a href="ecommerce/tentang_kami.php" class="hover:text-[#1a75d2] transition">Tentang Kami</a>
+                <a href="ecommerce/cara_pembelian.php" class="hover:text-[#1a75d2] transition">Cara Belanja</a>
+            </nav>
+
+            <a href="ecommerce/index.php" class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-full bg-[#eef6fb] border border-[#cde3f5] flex items-center justify-center overflow-hidden p-0.5">
+                    <img src="/inventory_zencare/gambar/Logo.png" alt="ZenCare Logo" class="w-full h-full object-contain rounded-full">
+                </div>
+                <div class="flex flex-col">
+                    <span class="text-xl font-extrabold tracking-tight text-[#0f2d5a] leading-none">ZenCare</span>
+                    <span class="text-[9px] font-bold uppercase tracking-[0.18em] text-[#1a75d2] mt-0.5">Medical Store</span>
+                </div>
+            </a>
+
+            <div class="flex items-center gap-3 text-xs font-semibold">
+                <a href="register.php" class="px-4 py-2 border border-[#0f2d5a] text-[#0f2d5a] hover:bg-[#eef6fb] transition">Buat Akun</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Pharmify Molecular Breadcrumb Banner (Reference 5) -->
+    <section class="pharmify-banner py-11 lg:py-14 text-center text-white">
+        <div class="max-w-7xl mx-auto px-4 lg:px-8 relative z-10">
+            <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight mb-2.5">Akun Pelanggan</h1>
+            <nav class="flex items-center justify-center gap-2 text-xs font-medium text-sky-200/90">
+                <a href="ecommerce/index.php" class="hover:text-white transition">Beranda</a>
+                <span>&rsaquo;</span>
+                <span class="text-white font-semibold">Masuk</span>
+            </nav>
+        </div>
+    </section>
+
+    <!-- Centered Soft Ice-Blue Form Box (Reference 5) -->
+    <main class="flex-1 flex items-center justify-center py-8 sm:py-14 px-4">
+        <div class="w-full max-w-[460px] bg-[#eef6fb] p-5 sm:p-11">
+            
+            <h2 class="text-xl sm:text-2xl font-extrabold text-[#0f2d5a] text-center mb-6">Masuk</h2>
+
+            <?php if ($error): ?>
+                <div class="mb-5 p-3.5 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold text-center">
+                    <?= htmlspecialchars($error) ?>
+                </div>
+            <?php endif; ?>
+            
+            <form method="POST" class="space-y-4">
+                <input type="hidden" name="redirect" value="<?= htmlspecialchars($redirect) ?>">
+                <div>
+                    <input type="text" name="username" required placeholder="Username"
+                        class="w-full text-sm border border-slate-200/90 px-4 py-3 bg-white text-[#0f2d5a] focus:outline-none focus:border-[#0f2d5a] transition placeholder-slate-400">
+                </div>
+                <div>
+                    <input type="password" name="password" required placeholder="Kata Sandi"
+                        class="w-full text-sm border border-slate-200/90 px-4 py-3 bg-white text-[#0f2d5a] focus:outline-none focus:border-[#0f2d5a] transition placeholder-slate-400">
+                </div>
+
+                <div class="pt-2 text-center">
+                    <button type="submit" class="px-9 py-3 bg-[#0f2d5a] hover:bg-[#1a75d2] text-white font-bold text-xs uppercase tracking-widest transition cursor-pointer">
+                        MASUK
+                    </button>
+                </div>
+            </form>
+
+            <div class="mt-6 pt-5 border-t border-[#cbe4f5] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#0f2d5a]">
+                <a href="register.php" class="font-semibold hover:text-[#1a75d2] transition">Buat Akun Pelanggan</a>
+                <a href="ecommerce/index.php" class="text-slate-500 hover:text-[#0f2d5a] transition">Kembali ke Toko</a>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Minimal Footer -->
+    <footer class="border-t border-slate-200 py-6 text-center text-xs text-slate-400">
+        &copy; <?= date('Y') ?> ZenCare Medical. Seluruh Hak Cipta Dilindungi.
+    </footer>
+
+</body>
+</html>

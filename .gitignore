@@ -1,0 +1,21 @@
+# Environment variables (kredensial pribadi & API keys)
+.env
+
+# Runtime upload & cache files
+uploads/nota/*
+!uploads/nota/.gitkeep
+uploads/cms/*
+!uploads/cms/.gitkeep
+cache/cost_*.json
+cache/dest_*.json
+
+# Logs & OS temporary files
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE & Office temporary files
+.vscode/
+.idea/
+~$*
