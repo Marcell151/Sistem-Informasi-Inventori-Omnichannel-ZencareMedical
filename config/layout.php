@@ -16,12 +16,12 @@ function layoutHead(string $title = 'Dashboard')
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <!-- jQuery & Select2 for Searchable Dropdowns (Offline Local Assets + CDN Fallback) -->
-<script src="/inventory_zencare/assets/js/jquery-3.7.1.min.js"></script>
+<script src="' . BASE_URL . '/assets/js/jquery-3.7.1.min.js"></script>
 <script>if (typeof jQuery === \'undefined\') { document.write(\'<script src="https://code.jquery.com/jquery-3.7.1.min.js"><\\/script>\'); }</script>
-<link href="/inventory_zencare/assets/css/select2.min.css" rel="stylesheet" />
-<script src="/inventory_zencare/assets/js/select2.min.js"></script>
+<link href="' . BASE_URL . '/assets/css/select2.min.css" rel="stylesheet" />
+<script src="' . BASE_URL . '/assets/js/select2.min.js"></script>
 <!-- SweetAlert2 (Offline Local Asset + CDN Fallback) -->
-<script src="/inventory_zencare/assets/js/sweetalert2.all.min.js"></script>
+<script src="' . BASE_URL . '/assets/js/sweetalert2.all.min.js"></script>
 <script>if (typeof Swal === \'undefined\') { document.write(\'<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"><\\/script>\'); }</script>
 <script>
   tailwind.config = {
@@ -326,7 +326,7 @@ function layoutSidebar(string $activeMenu = 'dashboard')
   // Brand logo (Harmonized with ZenCare Logo colors: Navy #0f2d5a + Medical Crimson #c0392b)
   echo '<div class="h-16 flex items-center px-4 border-b border-zcBrd gap-3">
       <div class="w-10 h-10 rounded-full bg-white border border-zcBrd flex items-center justify-center shrink-0 overflow-hidden">
-        <img src="/inventory_zencare/gambar/Logo.png" alt="ZenCare Logo" class="w-full h-full object-contain rounded-full">
+        <img src="' . BASE_URL . '/gambar/Logo.png" alt="ZenCare Logo" class="w-full h-full object-contain rounded-full">
       </div>
       <div>
         <div class="text-[14px] font-extrabold leading-tight tracking-tight">
@@ -340,7 +340,7 @@ function layoutSidebar(string $activeMenu = 'dashboard')
 
   // ── UTAMA ──────────────────────────────────────────────────────────────
   echo '<p class="sidebar-section">Utama</p>';
-  $link('/inventory_zencare/index.php', 'dashboard', 'Dashboard', 'dashboard');
+  $link(BASE_URL . '/index.php', 'dashboard', 'Dashboard', 'dashboard');
 
   // ==============================================================================
   // MENU UTAMA 
@@ -348,30 +348,30 @@ function layoutSidebar(string $activeMenu = 'dashboard')
   if ($isStaff) {
     echo '<p class="sidebar-section">Transaksi</p>';
     if (in_array($role, ['superadmin', 'kasir'])) {
-      $link('/inventory_zencare/pos/pos.php', 'pos', 'Kasir (POS)', 'pos');
+      $link(BASE_URL . '/pos/pos.php', 'pos', 'Kasir (POS)', 'pos');
     }
-    $link('/inventory_zencare/admin/pesanan.php', 'orders', 'Transaksi', 'pesanan');
+    $link(BASE_URL . '/admin/pesanan.php', 'orders', 'Transaksi', 'pesanan');
     if ($role === 'kasir') {
-      $link('/inventory_zencare/inventori/stok_opname.php', 'opname', 'Blind Count Opname', 'stok_opname');
+      $link(BASE_URL . '/inventori/stok_opname.php', 'opname', 'Blind Count Opname', 'stok_opname');
     }
 
     // ── MASTER DATA ───────────────────────────────────────────────────
     if (in_array($role, ['superadmin', 'admin'])) {
       echo '<p class="sidebar-section">Master Data</p>';
-      $link('/inventory_zencare/admin/master_produk.php', 'pill', 'Produk', 'master_produk');
-      $link('/inventory_zencare/admin/master_uom.php', 'uom', 'Satuan & UOM', 'master_uom');
-      $link('/inventory_zencare/admin/master_supplier.php', 'truck', 'Supplier', 'master_supplier');
+      $link(BASE_URL . '/admin/master_produk.php', 'pill', 'Produk', 'master_produk');
+      $link(BASE_URL . '/admin/master_uom.php', 'uom', 'Satuan & UOM', 'master_uom');
+      $link(BASE_URL . '/admin/master_supplier.php', 'truck', 'Supplier', 'master_supplier');
 
       // ── LOGISTIK & INVENTORI ──────────────────────────────────────────
       echo '<p class="sidebar-section">Logistik & Inventori</p>';
-      $link('/inventory_zencare/inventori/tambah_stok.php', 'receive', 'Penerimaan Barang', 'tambah_stok');
-      $link('/inventory_zencare/inventori/proses_mutasi.php', 'swap', 'Mutasi Stok Manual', 'mutasi');
-      $link('/inventory_zencare/inventori/konversi_uom.php', 'uom', 'Konversi (UOM)', 'konversi_uom');
-      $link('/inventory_zencare/inventori/histori_konversi.php', 'report_sale', 'Histori Konversi', 'histori_konversi');
-      $link('/inventory_zencare/inventori/stok_opname.php', 'opname', 'Stok Opname', 'stok_opname');
-      $link('/inventory_zencare/laporan/kartu_stok.php', 'kartu', 'Kartu Stok', 'laporan_kartu_stok');
+      $link(BASE_URL . '/inventori/tambah_stok.php', 'receive', 'Penerimaan Barang', 'tambah_stok');
+      $link(BASE_URL . '/inventori/proses_mutasi.php', 'swap', 'Mutasi Stok Manual', 'mutasi');
+      $link(BASE_URL . '/inventori/konversi_uom.php', 'uom', 'Konversi (UOM)', 'konversi_uom');
+      $link(BASE_URL . '/inventori/histori_konversi.php', 'report_sale', 'Histori Konversi', 'histori_konversi');
+      $link(BASE_URL . '/inventori/stok_opname.php', 'opname', 'Stok Opname', 'stok_opname');
+      $link(BASE_URL . '/laporan/kartu_stok.php', 'kartu', 'Kartu Stok', 'laporan_kartu_stok');
       if ($role === 'admin') {
-        $link('/inventory_zencare/inventori/logistik_medis.php', 'report_med', 'Logistik Medis', 'logistik_medis_admin');
+        $link(BASE_URL . '/inventori/logistik_medis.php', 'report_med', 'Logistik Medis', 'logistik_medis_admin');
       }
     }
   }
@@ -379,22 +379,22 @@ function layoutSidebar(string $activeMenu = 'dashboard')
   // ── LAPORAN (KHUSUS SUPERADMIN / OWNER) ───────────────────────────
   if ($isSuperadmin) {
     echo '<p class="sidebar-section">Laporan</p>';
-    $link('/inventory_zencare/laporan/penjualan.php', 'report_sale', 'Lap. Penjualan Omnichannel', 'laporan_penjualan');
-    $link('/inventory_zencare/laporan/ketersediaan_stok.php', 'report_stock', 'Lap. Persediaan', 'laporan_ketersediaan');
-    $link('/inventory_zencare/laporan/logistik_medis.php', 'report_med', 'Lap. Logistik Medis', 'laporan_logistik');
-    $link('/inventory_zencare/laporan/penerimaan_barang.php', 'receive', 'Lap. Penerimaan Barang', 'laporan_penerimaan');
-    $link('/inventory_zencare/laporan/mutasi_konversi.php', 'swap', 'Lap. Mutasi & Konversi', 'laporan_mutasi_konversi');
-    $link('/inventory_zencare/laporan/anomali_fefo.php', 'report_fefo', 'Lap. Anomali FEFO', 'laporan_anomali_fefo');
+    $link(BASE_URL . '/laporan/penjualan.php', 'report_sale', 'Lap. Penjualan Omnichannel', 'laporan_penjualan');
+    $link(BASE_URL . '/laporan/ketersediaan_stok.php', 'report_stock', 'Lap. Persediaan', 'laporan_ketersediaan');
+    $link(BASE_URL . '/laporan/logistik_medis.php', 'report_med', 'Lap. Logistik Medis', 'laporan_logistik');
+    $link(BASE_URL . '/laporan/penerimaan_barang.php', 'receive', 'Lap. Penerimaan Barang', 'laporan_penerimaan');
+    $link(BASE_URL . '/laporan/mutasi_konversi.php', 'swap', 'Lap. Mutasi & Konversi', 'laporan_mutasi_konversi');
+    $link(BASE_URL . '/laporan/anomali_fefo.php', 'report_fefo', 'Lap. Anomali FEFO', 'laporan_anomali_fefo');
   }
 
   if ($isSuperadmin) {
 
     // ── MANAJEMEN & SISTEM ────────────────────────────────────────────
     echo '<p class="sidebar-section">Manajemen & Sistem</p>';
-    $link('/inventory_zencare/admin/master_user.php', 'users', 'Manajemen Pengguna', 'master_user');
-    $link('/inventory_zencare/ecommerce/index.php', 'store', 'Buka Toko E-Commerce', 'store');
-    $link('/inventory_zencare/admin/pengaturan_api.php', 'settings', 'Pengaturan API', 'pengaturan');
-    $link('/inventory_zencare/admin/pengaturan_web.php', 'settings', 'Pengaturan Web', 'pengaturan_web');
+    $link(BASE_URL . '/admin/master_user.php', 'users', 'Manajemen Pengguna', 'master_user');
+    $link(BASE_URL . '/ecommerce/index.php', 'store', 'Buka Toko E-Commerce', 'store');
+    $link(BASE_URL . '/admin/pengaturan_api.php', 'settings', 'Pengaturan API', 'pengaturan');
+    $link(BASE_URL . '/admin/pengaturan_web.php', 'settings', 'Pengaturan Web', 'pengaturan_web');
   }
 
   echo '</nav>';
@@ -408,7 +408,7 @@ function layoutSidebar(string $activeMenu = 'dashboard')
           <span class="text-[11px] text-slate-500 font-medium block">' . $roleLabel . '</span>
         </div>';
   echo '</div>
-      <a href="/inventory_zencare/logout.php" class="sidebar-link text-[#c0392b] hover:!bg-rose-50 hover:!text-rose-700 justify-center gap-2 py-2 text-xs font-semibold">'
+      <a href="' . BASE_URL . '/logout.php" class="sidebar-link text-[#c0392b] hover:!bg-rose-50 hover:!text-rose-700 justify-center gap-2 py-2 text-xs font-semibold">'
     . icon('logout', 'w-4 h-4') . ' <span>Keluar Sistem</span></a>
     </div></aside>';
 }
@@ -480,7 +480,7 @@ function layoutHeader(string $title, string $subtitle = '', bool $showBranchSele
                 </div>
                 <span><strong>SESI STOK OPNAME AKTIF (' . htmlspecialchars($sesiOpnameGlobal['kode_sesi']) . '):</strong> Transaksi kasir POS, checkout e-commerce, penerimaan logistik, dan mutasi inventori sedang dibekukan sementara.</span>
             </div>
-            <a href="/inventory_zencare/inventori/stok_opname.php" class="bg-white/20 hover:bg-white/30 text-white px-3 py-1 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 self-start sm:self-auto shrink-0">
+            <a href="' . BASE_URL . '/inventori/stok_opname.php" class="bg-white/20 hover:bg-white/30 text-white px-3 py-1 rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 self-start sm:self-auto shrink-0">
                 <span>Buka Stok Opname</span>
                 <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
             </a>

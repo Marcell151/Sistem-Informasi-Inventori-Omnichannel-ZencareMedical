@@ -629,7 +629,7 @@ if (in_array($reqFormat, ['thermal', 'struk', 'pos'])) {
         <!-- Kop Surat Resmi Bersama Logo ZenCare (Identik dengan Berita Acara & Laporan) -->
         <div class="a4-kop-header">
             <div class="a4-logo-area">
-                <img src="/inventory_zencare/gambar/Logo.png" alt="Logo ZenCare" onerror="this.src='../gambar/Logo.png'">
+                <img src="<?= BASE_URL ?>/gambar/Logo.png" alt="Logo ZenCare" onerror="this.src='../gambar/Logo.png'">
                 <div class="a4-brand-text">
                     <h1>ZENCARE MEDICAL</h1>
                     <p class="tagline">Toko Alat Kesehatan dan Obat Omnichannel</p>
@@ -749,7 +749,7 @@ if (in_array($reqFormat, ['thermal', 'struk', 'pos'])) {
     <div class="invoice-thermal">
         <!-- Thermal Header -->
         <div class="thermal-header">
-            <img src="/inventory_zencare/gambar/Logo.png" alt="Logo" class="thermal-logo" onerror="this.src='../gambar/Logo.png'">
+            <img src="<?= BASE_URL ?>/gambar/Logo.png" alt="Logo" class="thermal-logo" onerror="this.src='../gambar/Logo.png'">
             <div class="thermal-title">ZENCARE MEDICAL</div>
             <div class="thermal-sub">Toko Alat Kesehatan dan Obat</div>
             <div class="thermal-sub"><?= htmlspecialchars($trx['alamat_cabang']) ?></div>

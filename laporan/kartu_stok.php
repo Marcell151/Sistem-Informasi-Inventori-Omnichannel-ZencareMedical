@@ -418,7 +418,7 @@ layoutHeader('Kartu Stok Barang', 'Log mutasi fisik keluar/masuk (Pusat - Muhart
         <!-- Kop Surat Resmi Bersama Logo ZenCare (Khusus Print) -->
         <div class="hidden print:flex border-b-2 border-slate-900 pb-2 mb-4 justify-between items-center">
             <div class="flex items-center gap-3">
-                <img src="/inventory_zencare/gambar/Logo.png" alt="Logo ZenCare" style="height: 44px; width: auto; object-fit: contain;" onerror="this.src='../gambar/Logo.png'">
+                <img src="<?= BASE_URL ?>/gambar/Logo.png" alt="Logo ZenCare" style="height: 44px; width: auto; object-fit: contain;" onerror="this.src='../gambar/Logo.png'">
                 <div>
                     <h1 style="font-size: 15pt; font-weight: 800; color: #0f2d5a; margin: 0; line-height: 1.1;">ZENCARE MEDICAL</h1>
                     <p style="font-size: 8.5pt; color: #475569; margin: 2px 0 0 0; font-weight: 600;">Distributor Alat Kesehatan dan Obat Omnichannel</p>
@@ -495,7 +495,7 @@ layoutHeader('Kartu Stok Barang', 'Log mutasi fisik keluar/masuk (Pusat - Muhart
         <!-- Kop Surat Resmi Bersama Logo ZenCare (Khusus Print) -->
         <div class="hidden print:flex border-b-2 border-slate-900 pb-2 mb-4 justify-between items-center">
             <div class="flex items-center gap-3">
-                <img src="/inventory_zencare/gambar/Logo.png" alt="Logo ZenCare" style="height: 44px; width: auto; object-fit: contain;" onerror="this.src='../gambar/Logo.png'">
+                <img src="<?= BASE_URL ?>/gambar/Logo.png" alt="Logo ZenCare" style="height: 44px; width: auto; object-fit: contain;" onerror="this.src='../gambar/Logo.png'">
                 <div>
                     <h1 style="font-size: 15pt; font-weight: 800; color: #0f2d5a; margin: 0; line-height: 1.1;">ZENCARE MEDICAL</h1>
                     <p style="font-size: 8.5pt; color: #475569; margin: 2px 0 0 0; font-weight: 600;">Distributor Alat Kesehatan dan Obat Omnichannel</p>

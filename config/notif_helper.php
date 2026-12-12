@@ -267,7 +267,7 @@ if (!function_exists('zcGetStaffNotifications')) {
                             'title'      => 'Stok Opname Aktif (Sistem Freeze)',
                             'desc'       => "Sesi {$kode} dibuka oleh {$pembuat}. POS dibekukan — {$sisaBelumHitung} item menunggu hitung fisik.",
                             'time'       => zcNotifTimeAgo($sesi['dibekukan_pada'] ?? null),
-                            'url'        => '/inventory_zencare/inventori/stok_opname.php',
+                            'url'        => BASE_URL . '/inventori/stok_opname.php',
                         ];
                     } else {
                         $items[] = [
@@ -277,7 +277,7 @@ if (!function_exists('zcGetStaffNotifications')) {
                             'title'      => "Sistem Freeze: Stok Opname ({$kode})",
                             'desc'       => "Dibuka oleh {$pembuat}. Tahap 1 (Penghitungan Fisik): {$sisaBelumHitung} item belum dihitung.",
                             'time'       => zcNotifTimeAgo($sesi['dibekukan_pada'] ?? null),
-                            'url'        => '/inventory_zencare/inventori/stok_opname.php',
+                            'url'        => BASE_URL . '/inventori/stok_opname.php',
                         ];
                     }
                 } else {
@@ -291,7 +291,7 @@ if (!function_exists('zcGetStaffNotifications')) {
                                 'title'      => 'Hitung Fisik Selesai — Siap Diverifikasi',
                                 'desc'       => "Sesi {$kode} masuk Tahap 2. Terdapat {$sisaBelumMutasi} item selisih menunggu rekonsiliasi mutasi.",
                                 'time'       => zcNotifTimeAgo($sesi['ditutup_hitung_pada'] ?? $sesi['dibekukan_pada'] ?? null),
-                                'url'        => '/inventory_zencare/inventori/stok_opname.php',
+                                'url'        => BASE_URL . '/inventori/stok_opname.php',
                             ];
                         } else {
                             $items[] = [
@@ -301,7 +301,7 @@ if (!function_exists('zcGetStaffNotifications')) {
                                 'title'      => 'Opname Menunggu Verifikasi Admin',
                                 'desc'       => "Penghitungan fisik {$kode} selesai. Sistem tetap freeze hingga sesi ditutup Superadmin.",
                                 'time'       => zcNotifTimeAgo($sesi['ditutup_hitung_pada'] ?? null),
-                                'url'        => '/inventory_zencare/inventori/stok_opname.php',
+                                'url'        => BASE_URL . '/inventori/stok_opname.php',
                             ];
                         }
                     } elseif ($sisaBelumHitung === 0) {
@@ -314,7 +314,7 @@ if (!function_exists('zcGetStaffNotifications')) {
                                 'title'      => 'Opname Siap Dicek & Dibuka (Unfreeze)',
                                 'desc'       => "Seluruh hitung fisik dan rekonsiliasi {$kode} selesai (0 selisih tersisa). Siap ditinjau & dibuka kembali.",
                                 'time'       => zcNotifTimeAgo($sesi['ditutup_hitung_pada'] ?? $sesi['dibekukan_pada'] ?? null),
-                                'url'        => '/inventory_zencare/inventori/stok_opname.php',
+                                'url'        => BASE_URL . '/inventori/stok_opname.php',
                             ];
                         } else {
                             $items[] = [
@@ -324,7 +324,7 @@ if (!function_exists('zcGetStaffNotifications')) {
                                 'title'      => 'Opname Menunggu Pembukaan Superadmin',
                                 'desc'       => "Rekonsiliasi {$kode} selesai (0 selisih). Menunggu Superadmin membuka kembali (unfreeze) sistem.",
                                 'time'       => zcNotifTimeAgo($sesi['ditutup_hitung_pada'] ?? null),
-                                'url'        => '/inventory_zencare/inventori/stok_opname.php',
+                                'url'        => BASE_URL . '/inventori/stok_opname.php',
                             ];
                         }
                     }
@@ -379,7 +379,7 @@ if (!function_exists('zcGetStaffNotifications')) {
                         'title'      => "{$n} Permohonan Pembatalan Pelanggan",
                         'desc'       => "Pesanan " . $fmtList($reqBatalInvs) . " menunggu tinjauan pembatalan & data rekening refund.",
                         'time'       => zcNotifTimeAgo($reqBatalTime),
-                        'url'        => '/inventory_zencare/admin/pesanan.php?status=minta_batal&expand=1',
+                        'url'        => BASE_URL . '/admin/pesanan.php?status=minta_batal&expand=1',
                     ];
                 }
 
@@ -401,7 +401,7 @@ if (!function_exists('zcGetStaffNotifications')) {
                         'title'      => "{$n} Refund Menunggu Transfer",
                         'desc'       => "Pesanan " . $fmtList($refInvs) . " menunggu transfer manual pengembalian dana.",
                         'time'       => zcNotifTimeAgo($refundRows[0]['waktu_batal'] ?: $refundRows[0]['created_at']),
-                        'url'        => '/inventory_zencare/admin/pesanan.php?status=perlu_refund&expand=1',
+                        'url'        => BASE_URL . '/admin/pesanan.php?status=perlu_refund&expand=1',
                     ];
                 }
 
@@ -415,7 +415,7 @@ if (!function_exists('zcGetStaffNotifications')) {
                         'title'      => "{$n} Pesanan Daring Lewat 24 Jam",
                         'desc'       => "Pesanan " . $fmtList($overdueInvs) . " melewati batas proses 1×24 jam. Segera proses atau perpanjang (+24 jam).",
                         'time'       => zcNotifTimeAgo($overdueTime),
-                        'url'        => '/inventory_zencare/admin/pesanan.php?status=lewat_24j&expand=1',
+                        'url'        => BASE_URL . '/admin/pesanan.php?status=lewat_24j&expand=1',
                     ];
                 }
 
@@ -430,7 +430,7 @@ if (!function_exists('zcGetStaffNotifications')) {
                         'title'      => "{$n} Pesanan Daring Perlu Diproses",
                         'desc'       => "Transaksi " . $fmtList($normalInvs) . " sudah lunas dan siap dikemas{$holNote}.",
                         'time'       => zcNotifTimeAgo($normalTime),
-                        'url'        => '/inventory_zencare/admin/pesanan.php?filter=diproses&expand=1',
+                        'url'        => BASE_URL . '/admin/pesanan.php?filter=diproses&expand=1',
                     ];
                 }
 
@@ -455,7 +455,7 @@ if (!function_exists('zcGetStaffNotifications')) {
                         'title'      => "{$n} Batal Otomatis (>48 Jam)",
                         'desc'       => "Pesanan " . $fmtList($autoInvs) . " menunggu pelanggan mengisi rekening tujuan refund.",
                         'time'       => zcNotifTimeAgo($autoNoRekRows[0]['waktu_batal'] ?? null),
-                        'url'        => '/inventory_zencare/admin/pesanan.php?status=auto_norek&expand=1',
+                        'url'        => BASE_URL . '/admin/pesanan.php?status=auto_norek&expand=1',
                     ];
                 }
             }
@@ -471,7 +471,7 @@ if (!function_exists('zcGetStaffNotifications')) {
                         'title'      => "{$cntAnomali} Batch FEFO Terlewat",
                         'desc'       => 'Terdapat deviasi pengambilan batch obat yang belum disesuaikan.',
                         'time'       => 'FEFO',
-                        'url'        => '/inventory_zencare/pos/pos.php',
+                        'url'        => BASE_URL . '/pos/pos.php',
                     ];
                 }
             }
@@ -485,7 +485,7 @@ if (!function_exists('zcGetStaffNotifications')) {
                     'title'      => 'Mode Libur Toko Aktif (' . $holiday['label_range'] . ')',
                     'desc'       => $holiday['reason'] . '. Timer batas proses 24j/48j dijeda sementara.',
                     'time'       => 'Aktif',
-                    'url'        => ($role === 'kasir') ? '/inventory_zencare/pos/pos.php' : '/inventory_zencare/admin/pesanan.php',
+                    'url'        => ($role === 'kasir') ? BASE_URL . '/pos/pos.php' : BASE_URL . '/admin/pesanan.php',
                 ];
             }
         } catch (Throwable $e) {

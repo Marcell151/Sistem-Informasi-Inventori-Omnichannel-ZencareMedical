@@ -1,10 +1,19 @@
 <?php
 // File: api/check_barcode.php
 // Endpoint pemeriksa status barcode untuk POS & Scanner
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../config/koneksi.php';
 
 header('Content-Type: application/json');
+
+if (!isset($_SESSION['user_id']) || !in_array($_SESSION['role'] ?? '', ['superadmin', 'admin', 'kasir'], true)) {
+    http_response_code(403);
+    echo json_encode(['found' => false, 'message' => 'Unauthorized']);
+    exit;
+}
 
 $barcode = trim($_GET['barcode'] ?? '');
 if (!$barcode) {

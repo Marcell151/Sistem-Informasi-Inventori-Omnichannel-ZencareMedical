@@ -12,6 +12,13 @@ require_once __DIR__ . '/../config/koneksi.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
+// Validasi autentikasi & otorisasi staf
+if (!isset($_SESSION['user_id']) || !in_array($_SESSION['role'] ?? '', ['superadmin', 'admin'], true)) {
+    http_response_code(403);
+    echo json_encode(['success' => false, 'message' => 'Akses ditolak. Hanya staf berwenang yang dapat mendaftarkan produk.'], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 // Validasi request method
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     echo json_encode(['success' => false, 'message' => 'Metode HTTP harus POST.'], JSON_UNESCAPED_UNICODE);

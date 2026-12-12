@@ -1651,7 +1651,7 @@ layoutHeader('Penerimaan Barang', 'Catat barang masuk fisik ke dalam sistem dari
             <!-- Kop Nota Resmi ZenCare Medical (Identik Dokumen Laporan Resmi) -->
             <div class="border-b-2 border-slate-900 pb-3 mb-4 flex justify-between items-center">
                 <div class="flex items-center gap-3.5">
-                    <img src="/inventory_zencare/gambar/Logo.png" alt="Logo ZenCare"
+                    <img src="<?= BASE_URL ?>/gambar/Logo.png" alt="Logo ZenCare"
                         onerror="this.src='../gambar/Logo.png'" class="h-12 w-auto object-contain">
                     <div>
                         <h2 class="text-base font-black tracking-tight text-[#0f2d5a] leading-tight">ZENCARE MEDICAL

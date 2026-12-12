@@ -1,11 +1,19 @@
 <?php
 // File: api/check_sn.php
 // Endpoint pemeriksa status & garansi Serial Number (SN) untuk Kasir POS & Admin
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../config/koneksi.php';
 
 header('Content-Type: application/json; charset=utf-8');
+
+if (!isset($_SESSION['user_id']) || !in_array($_SESSION['role'] ?? '', ['superadmin', 'admin', 'kasir'], true)) {
+    http_response_code(403);
+    echo json_encode(['found' => false, 'message' => 'Unauthorized']);
+    exit;
+}
 
 $snQuery = trim($_GET['sn'] ?? '');
 

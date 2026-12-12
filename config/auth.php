@@ -3,11 +3,15 @@
 // Auth Guard Functions – ZenCare Medical System (Final TA v3.0)
 // Role baru: superadmin | admin | pelanggan
 
+require_once __DIR__ . '/config.php';
+
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-define('BASE_URL', '/inventory_zencare');
+if (!defined('BASE_URL')) {
+    define('BASE_URL', '');
+}
 
 function requireLogin() {
     if (!isset($_SESSION['user_id'])) {

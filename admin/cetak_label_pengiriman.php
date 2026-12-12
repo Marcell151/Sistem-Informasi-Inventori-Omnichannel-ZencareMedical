@@ -537,7 +537,7 @@ $printFormat = (isset($_GET['format']) && $_GET['format'] === 'a4') ? 'a4' : 'th
         <div class="header-section">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
                 <div class="brand-wrapper">
-                    <img src="/inventory_zencare/gambar/Logo.png" alt="Logo ZenCare" class="brand-logo-img" onerror="this.src='../gambar/Logo.png'">
+                    <img src="<?= BASE_URL ?>/gambar/Logo.png" alt="Logo ZenCare" class="brand-logo-img" onerror="this.src='../gambar/Logo.png'">
                     <div class="brand-text">
                         <div class="brand-title">ZENCARE MEDICAL</div>
                         <div class="brand-sub">Toko Alat Kesehatan dan Obat Omnichannel</div>

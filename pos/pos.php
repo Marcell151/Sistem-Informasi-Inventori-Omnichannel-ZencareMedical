@@ -17,7 +17,7 @@ $idCabangKaryawan = $_SESSION['id_cabang'] ?? 1;
 // Pengalihan Otomatis Antarmuka Kasir jika Sesi Opname Aktif (Sesuai SOP & Arahan Bimbingan)
 if ($sesiOpnameAktif && ($_SESSION['role'] ?? '') === 'kasir') {
     $redirectMsg = "PERHATIAN: Terminal POS sedang dibekukan sementara karena Sesi Stok Opname [" . htmlspecialchars($sesiOpnameAktif['kode_sesi']) . "] sedang berlangsung. Seluruh transaksi kasir dinonaktifkan dan Anda dialihkan ke formulir penghitungan fisik lapangan (Blind Count).";
-    header("Location: /inventory_zencare/inventori/stok_opname.php?msg=" . urlencode($redirectMsg) . "&type=info");
+    header("Location: " . BASE_URL . "/inventori/stok_opname.php?msg=" . urlencode($redirectMsg) . "&type=info");
     exit;
 }
 

@@ -13,9 +13,8 @@ $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim($_POST['username'] ?? '');
     $password = trim($_POST['password'] ?? '');
-    $isQuickLogin = empty($password);
 
-    if ($username) {
+    if ($username && $password) {
         $stmt = $pdo->prepare("SELECT * FROM users WHERE username = ? AND is_active = 1");
         $stmt->execute([$username]);
         $user = $stmt->fetch();
@@ -24,8 +23,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($user['role'] === 'pelanggan') {
                 $error = 'Akun ini adalah akun Pelanggan. Gunakan halaman Login Pelanggan.';
             } else {
-                $passwordValid = $isQuickLogin || password_verify($password, $user['password']);
+                $passwordValid = password_verify($password, $user['password']);
                 if ($passwordValid) {
+                    session_regenerate_id(true);
                     $_SESSION['user_id']      = $user['id'];
                     $_SESSION['username']     = $user['username'];
                     $_SESSION['nama_lengkap'] = $user['nama_lengkap'];
@@ -45,7 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'Username tidak ditemukan atau akun tidak aktif.';
         }
     } else {
-        $error = 'Harap isi username terlebih dahulu!';
+        $error = 'Harap isi username dan password terlebih dahulu!';
     }
 }
 ?>
@@ -81,7 +81,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <!-- Logo & Title -->
         <div class="text-center mb-5">
             <div class="logo-box" style="background:transparent; border:none; overflow:hidden; padding:0;">
-                <img src="/inventory_zencare/gambar/Logo.png" alt="ZenCare Logo" style="width:100%;height:100%;object-fit:contain;border-radius:50%;">
+                <img src="<?= BASE_URL ?>/gambar/Logo.png" alt="ZenCare Logo" style="width:100%;height:100%;object-fit:contain;border-radius:50%;">
             </div>
             <h1 style="font-size:18px;font-weight:800;color:#0f2d5a;margin-bottom:3px;">ZenCare <span style="color:#c0392b;">Medical</span></h1>
             <p style="font-size:12px;color:#64748b;">Portal Internal Operasional &amp; Inventori</p>
@@ -107,7 +107,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
                 <div style="margin-bottom:16px;">
                     <label style="display:block;font-size:12px;font-weight:600;color:#334155;margin-bottom:5px;">Password *</label>
-                    <input type="password" name="password" class="field" placeholder="********">
+                    <input type="password" name="password" class="field" placeholder="********" required>
                     <p style="font-size:11px;color:#94a3b8;margin-top:4px;">Password demo: <code style="background:#f1f5f9;padding:1px 4px;border-radius:3px;">123456</code></p>
                 </div>
                 <button type="submit" class="btn-submit">Masuk ke Dashboard Operasional →</button>
@@ -116,7 +116,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <!-- Footer link -->
             <div style="margin-top:16px;text-align:center;padding-top:14px;border-top:1px solid #f1f5f9;">
                 <span style="font-size:12px;color:#94a3b8;">Anda pembeli / pelanggan?</span>
-                <a href="ecommerce/index.php" style="font-size:12px;color:#1a75d2;font-weight:600;margin-left:4px;text-decoration:none;">Masuk Login Pelanggan</a>
+                <a href="login_customer.php" style="font-size:12px;color:#1a75d2;font-weight:600;margin-left:4px;text-decoration:none;">Masuk Login Pelanggan</a>
             </div>
         </div>
 

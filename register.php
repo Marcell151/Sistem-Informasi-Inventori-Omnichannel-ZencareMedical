@@ -97,7 +97,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <a href="ecommerce/index.php" class="flex items-center gap-2.5">
                 <div class="w-10 h-10 rounded-full bg-[#eef6fb] border border-[#cde3f5] flex items-center justify-center overflow-hidden p-0.5">
-                    <img src="/inventory_zencare/gambar/Logo.png" alt="ZenCare Logo" class="w-full h-full object-contain rounded-full">
+                    <img src="<?= BASE_URL ?>/gambar/Logo.png" alt="ZenCare Logo" class="w-full h-full object-contain rounded-full">
                 </div>
                 <div class="flex flex-col">
                     <span class="text-xl font-extrabold tracking-tight text-[#0f2d5a] leading-none">ZenCare</span>

@@ -126,110 +126,8 @@ if (isset($_GET['ajax']) && $_GET['ajax'] === 'get_demo_counts') {
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $aksi = $_POST['aksi'] ?? '';
 
-    // --- RESET DATABASE KE BASELINE AWAL DENGAN CADANGAN OTOMATIS (UTILITAS DEMO) ---
-    if ($aksi === 'reset_database_demo') {
-        if (!$canVerify) {
-            $msg = "Akses ditolak! Utilitas reset pangkalan data pengujian hanya dapat diakses oleh Admin atau Superadmin.";
-            $msgType = 'error';
-        } else {
-            try {
-                $backupDir = 'C:\\xampp\\backup_data';
-                if (!is_dir($backupDir)) {
-                    mkdir($backupDir, 0777, true);
-                }
-                
-                $dbName = defined('DB_NAME') ? DB_NAME : 'db_inventory';
-                $dbUser = defined('DB_USER') ? DB_USER : 'root';
-                $passArg = (defined('DB_PASS') && DB_PASS !== '') ? "-p\"" . DB_PASS . "\"" : "";
-                
-                // 1. Cadangan otomatis sebelum menimpa data
-                $backupFile = $backupDir . '\\backup_sebelum_reset_' . date('Ymd_His') . '.sql';
-                $mysqldumpPath = 'C:\\xampp\\mysql\\bin\\mysqldump.exe';
-                if (file_exists($mysqldumpPath)) {
-                    exec("\"$mysqldumpPath\" -u $dbUser $passArg $dbName > \"$backupFile\" 2>&1");
-                }
-                
-                // 2. Pulihkan pangkalan data dari berkas dump bersih di luar folder web publik
-                $cleanDump = $backupDir . '\\Demo_Bersih.sql';
-                if (!file_exists($cleanDump)) {
-                    $cleanDump = __DIR__ . '/../Demo_Bersih.sql';
-                }
-                
-                $mysqlPath = 'C:\\xampp\\mysql\\bin\\mysql.exe';
-                $restored = false;
-                if (file_exists($mysqlPath) && file_exists($cleanDump)) {
-                    $cleanDumpEscaped = str_replace('\\', '/', $cleanDump);
-                    $cmd = "\"$mysqlPath\" -u $dbUser $passArg $dbName -e \"source $cleanDumpEscaped\" 2>&1";
-                    $out = [];
-                    $ret = 0;
-                    exec($cmd, $out, $ret);
-                    if ($ret === 0) {
-                        $restored = true;
-                    }
-                }
-                
-                if (!$restored) {
-                    require_once __DIR__ . '/../scratch/restore_baseline.php';
-                    restoreBaselineInventory($pdo);
-                }
-                
-                cekSesiOpnameAktif($pdo, true);
-                header("Location: /inventory_zencare/inventori/stok_opname.php?msg=" . urlencode("Pangkalan data berhasil dipulihkan ke kondisi awal (Demo_Bersih.sql). Sesi simulasi telah dibersihkan dan cadangan tersimpan di backup_data.") . "&type=success");
-                exit;
-            } catch (Exception $e) {
-                $msg = "Gagal memulihkan data: " . $e->getMessage();
-                $msgType = 'error';
-            }
-        }
-    }
-
-    // --- JALANKAN SIMULASI DEMO PENGUJIAN OTOMATIS DARI AWAL HINGGA TUTUP SESI & BERITA ACARA ---
-    elseif ($aksi === 'jalankan_simulasi_demo') {
-        if (!$canVerify && !$isKasir) {
-            $msg = "Akses ditolak!";
-            $msgType = 'error';
-        } else {
-            try {
-                $stopAtVerifikasi = false;
-                ob_start();
-                include __DIR__ . '/../scratch/run_full_opname_simulation.php';
-                $simLog = ob_get_clean();
-                cekSesiOpnameAktif($pdo, true);
-                $simTotal = intval($totalRowSnapshot ?? 0);
-                $simAnom = intval($pdo->query("SELECT COUNT(*) FROM detail_opname_batch WHERE id_sesi = " . intval($idSesi) . " AND (selisih != 0 OR COALESCE(fisik_rusak,0) > 0 OR COALESCE(fisik_expired,0) > 0)")->fetchColumn());
-                header("Location: /inventory_zencare/inventori/stok_opname.php?demo_selesai=" . intval($idSesi) . "&msg=" . urlencode("Uji coba testing penuh berhasil dijalankan dari awal hingga penutupan sesi opname! Seluruh $simTotal item telah dihitung, $simAnom item anomali selisih telah diverifikasi & dimutasi ke Kartu Stok, sesi resmi ditutup, dan Berita Acara telah diterbitkan di bawah ini.") . "&type=success");
-                exit;
-            } catch (Exception $e) {
-                $msg = "Gagal menjalankan simulasi: " . $e->getMessage();
-                $msgType = 'error';
-            }
-        }
-    }
-    elseif ($aksi === 'jalankan_simulasi_verifikasi') {
-        if (!$canVerify && !$isKasir) {
-            $msg = "Akses ditolak!";
-            $msgType = 'error';
-        } else {
-            try {
-                $stopAtVerifikasi = true;
-                ob_start();
-                include __DIR__ . '/../scratch/run_full_opname_simulation.php';
-                $simLog = ob_get_clean();
-                cekSesiOpnameAktif($pdo, true);
-                $simTotal = intval($totalRowSnapshot ?? 0);
-                $simAnom = intval($pdo->query("SELECT COUNT(*) FROM detail_opname_batch WHERE id_sesi = " . intval($idSesi) . " AND (selisih != 0 OR COALESCE(fisik_rusak,0) > 0 OR COALESCE(fisik_expired,0) > 0)")->fetchColumn());
-                $simKlop = max(0, $simTotal - $simAnom);
-                header("Location: /inventory_zencare/inventori/stok_opname.php?status_eval=berselisih&msg=" . urlencode("Simulasi dibuka pada Tahap 2 (Verifikasi Selisih): $simKlop item klop disembunyikan otomatis dan $simAnom item anomali siap diverifikasi.") . "&type=success");
-                exit;
-            } catch (Exception $e) {
-                $msg = "Gagal menjalankan simulasi: " . $e->getMessage();
-                $msgType = 'error';
-            }
-        }
-    }
-
     // --- 1. MULAI SESI STOK OPNAME (Khusus Superadmin) ---
-    elseif ($aksi === 'mulai_sesi') {
+    if ($aksi === 'mulai_sesi') {
         if (!$isSuperadmin) {
             $msg = "Akses ditolak! Hanya Superadmin (Pemilik/Manajer) yang berwenang memulai Sesi Stok Opname dan membekukan sistem.";
             $msgType = 'error';
@@ -1815,7 +1713,7 @@ if ($isKasir) {
         <header class="w-full bg-white border-b border-slate-200 px-6 py-3.5 sticky top-0 z-30 shadow-2xs shrink-0">
             <div class="w-full flex items-center justify-between">
                 <div class="flex items-center gap-3">
-                    <img src="/inventory_zencare/gambar/Logo.png" alt="Logo" class="h-9 w-auto object-contain" onerror="this.src='../gambar/Logo.png'">
+                    <img src="<?= BASE_URL ?>/gambar/Logo.png" alt="Logo" class="h-9 w-auto object-contain" onerror="this.src='../gambar/Logo.png'">
                     <div>
                         <h1 class="font-extrabold text-sm text-slate-900 tracking-tight">ZENCARE MEDICAL</h1>
                         <p class="text-[11px] text-slate-500 font-medium">Input Fisik Stok Opname (Blind Count)</p>
@@ -1829,7 +1727,7 @@ if ($isKasir) {
                         <span class="font-semibold text-slate-800"><?= htmlspecialchars($_SESSION['nama_lengkap'] ?? 'Kasir') ?></span>
                         <span class="text-[10px] bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded uppercase font-bold">Kasir</span>
                     </div>
-                    <a href="/inventory_zencare/logout.php" class="px-3.5 py-1.5 text-xs font-semibold text-slate-600 hover:text-rose-600 hover:bg-rose-50 rounded-xl border border-slate-200 transition flex items-center gap-1.5">
+                    <a href="<?= BASE_URL ?>/logout.php" class="px-3.5 py-1.5 text-xs font-semibold text-slate-600 hover:text-rose-600 hover:bg-rose-50 rounded-xl border border-slate-200 transition flex items-center gap-1.5">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
                         <span>Keluar Sistem</span>
                     </a>
@@ -1875,34 +1773,13 @@ if ($isKasir) {
                 </div>
 
                 <div class="flex items-center gap-2.5 flex-wrap">
-                    <?php if ($canVerify): ?>
-                        <!-- Tombol [Utilitas Demo] Jalankan Uji Coba Testing -->
-                        <form method="POST" onsubmit="return confirm('Jalankan skenario uji coba testing otomatis dari awal hingga selesai (Mulai Sesi Seluruh Item -> Hitung Fisik 3 Kondisi -> Verifikasi & Mutasi 6 Produk Anomali -> Tutup Sesi Opname -> Terbitkan Berita Acara)?');" class="inline">
-                            <input type="hidden" name="aksi" value="jalankan_simulasi_demo">
-                            <button type="submit" class="h-9 px-3.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer whitespace-nowrap" title="Khusus keperluan demo pengujian: Jalankan skenario uji coba otomatis dari awal hingga penutupan sesi dan penerbitan Berita Acara">
-                                <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                                <span>[Utilitas Demo] Jalankan Uji Coba Testing</span>
-                            </button>
-                        </form>
-
-                        <!-- Tombol [Utilitas Demo] Reset Data Demo (Admin & Superadmin) -->
-                        <form method="POST" action="/inventory_zencare/inventori/stok_opname.php" onsubmit="return confirm('Khusus keperluan demo: Apakah Anda yakin ingin memulihkan database inventori ke kondisi awal bersih (Demo_Bersih.sql)?');" class="inline">
-                            <input type="hidden" name="aksi" value="reset_database_demo">
-                            <button type="submit" class="h-9 px-3.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer whitespace-nowrap" title="Khusus keperluan demo pengujian: Memulihkan database ke kondisi awal bersih (Demo_Bersih.sql)">
-                                <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-                                <span>[Utilitas Demo] Reset Data Demo</span>
-                            </button>
-                        </form>
-                    <?php endif; ?>
-
-
                     <?php if ($isSuperadmin): ?>
                         <button onclick="document.getElementById('modal_mulai_sesi').classList.remove('hidden')" class="h-9 px-4 rounded-xl bg-zc hover:bg-zcHv text-white text-xs font-bold transition shadow-sm flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap">
                             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
                             <span>Mulai Sesi Stok Opname Baru (Bekukan Transaksi)</span>
                         </button>
                     <?php elseif ($isKasir): ?>
-                        <a href="/inventory_zencare/pos/pos.php" class="h-9 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
+                        <a href="<?= BASE_URL ?>/pos/pos.php" class="h-9 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
                             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
                             <span>Buka Terminal Kasir POS</span>
                         </a>
@@ -1989,12 +1866,6 @@ if ($isKasir) {
                                 <svg class="w-3.5 h-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
                                 <span>Cetak Sekarang</span>
                             </button>
-                            <form method="POST" class="inline">
-                                <input type="hidden" name="aksi" value="jalankan_simulasi_verifikasi">
-                                <button type="submit" class="h-8 px-3 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 text-[11px] font-medium transition cursor-pointer" title="Buka simulasi pada Tahap 2 Verifikasi sebelum ditutup jika ingin mencoba klik pop-up mutasi secara manual">
-                                    Simulasi Tahap Verifikasi
-                                </button>
-                            </form>
                         </div>
                     </div>
 
@@ -2352,27 +2223,6 @@ if ($isKasir) {
                     </div>
 
                     <div class="flex items-center gap-2 flex-wrap">
-                        <?php if ($canVerify): ?>
-                            <!-- Tombol [Utilitas Demo] Jalankan Uji Coba Testing -->
-                            <form method="POST" onsubmit="return confirm('Jalankan skenario uji coba testing otomatis (111 item dengan 6 skenario anomali selisih: Rusak, Expired, Hilang, Surplus) untuk langsung melihat hasil verifikasi selisih, kuantitas, dan estimasi nilai kerugian?');" class="inline">
-                                <input type="hidden" name="aksi" value="jalankan_simulasi_demo">
-                                <button type="submit" class="h-9 px-3.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition flex items-center gap-1.5 shadow-2xs cursor-pointer" title="Khusus keperluan demo pengujian: Jalankan skenario uji coba otomatis untuk langsung menampilkan hasil selisih dan kuantitas">
-                                    <svg class="w-3.5 h-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                                    <span>[Utilitas Demo] Jalankan Uji Coba Testing</span>
-                                </button>
-                            </form>
-
-                            <!-- Tombol [Utilitas Demo] Reset Data Demo (Admin & Superadmin) -->
-                            <form method="POST" onsubmit="return confirm('Khusus keperluan demo: Apakah Anda yakin ingin memulihkan seluruh database inventori ke kondisi awal bersih (Demo_Bersih.sql)?');" class="inline">
-                                <input type="hidden" name="aksi" value="reset_database_demo">
-                                <button type="submit" class="h-9 px-3.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition flex items-center gap-1.5 shadow-2xs cursor-pointer" title="Khusus keperluan demo pengujian: Memulihkan database ke kondisi awal bersih (Demo_Bersih.sql)">
-                                    <svg class="w-3.5 h-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-                                    <span>[Utilitas Demo] Reset Data Demo</span>
-                                </button>
-                            </form>
-                        <?php endif; ?>
-
-
                         <?php if ($currentTahap === 'Penghitungan'): ?>
                             <?php if ($canCountPhysical && $stats['belum_hitung'] > 0): ?>
                                 <!-- 2. Tombol Cepat Isi Angka Demo (Client-Side JS) -->

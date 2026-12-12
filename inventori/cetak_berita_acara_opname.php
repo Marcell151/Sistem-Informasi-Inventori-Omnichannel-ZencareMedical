@@ -381,7 +381,7 @@ foreach ($dosRows->fetchAll(PDO::FETCH_ASSOC) as $dr) {
     <!-- Kop Surat Resmi Bersama Logo ZenCare (Identik dengan Laporan Logistik & Penerimaan) -->
     <div class="header-container">
         <div class="header-logo-area">
-            <img src="/inventory_zencare/gambar/Logo.png" alt="Logo ZenCare" onerror="this.src='../gambar/Logo.png'">
+            <img src="<?= BASE_URL ?>/gambar/Logo.png" alt="Logo ZenCare" onerror="this.src='../gambar/Logo.png'">
             <div class="header-title-text">
                 <h1>ZENCARE MEDICAL</h1>
                 <p>Distributor Alat Kesehatan dan Obat Omnichannel</p>

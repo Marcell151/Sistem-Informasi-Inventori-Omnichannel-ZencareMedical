@@ -4,7 +4,8 @@ require_once __DIR__ . "/../config/koneksi.php";
 
 header("Content-Type: application/json");
 
-if (!isset($_SESSION["user_id"])) {
+if (!isset($_SESSION["user_id"]) || !in_array($_SESSION["role"] ?? "", ["superadmin", "admin", "kasir"], true)) {
+    http_response_code(403);
     echo json_encode(["status" => "error", "message" => "Unauthorized"]);
     exit;
 }

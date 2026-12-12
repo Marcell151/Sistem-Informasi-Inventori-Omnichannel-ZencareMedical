@@ -62,7 +62,7 @@ try {
 
     $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? "https://" : "http://";
     $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-    $posReturnUrl = $protocol . $host . '/inventory_zencare/pos/pos.php';
+    $posReturnUrl = $protocol . $host . BASE_URL . '/pos/pos.php';
 
     $midtransPayload = [
         'transaction_details' => [

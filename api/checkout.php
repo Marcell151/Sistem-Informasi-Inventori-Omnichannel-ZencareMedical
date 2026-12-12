@@ -260,7 +260,7 @@ try {
 
     $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? "https://" : "http://";
     $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-    $ecomReturnUrl = $protocol . $host . '/inventory_zencare/ecommerce/profil.php';
+    $ecomReturnUrl = $protocol . $host . BASE_URL . '/ecommerce/profil.php';
 
     // 4. Request Midtrans Snap sesuai kanal dan durasi dinamis yang dipilih
     $midtransPayload = [

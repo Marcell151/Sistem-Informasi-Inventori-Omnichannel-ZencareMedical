@@ -368,7 +368,7 @@ $totalNilaiFisikAkhir = $totalNilaiTerimaAwal + $totalNilaiPengganti;
     <!-- KOP RESMI ZENCARE MEDICAL -->
     <div class="header-kop">
         <div class="header-kop-brand">
-            <img src="/inventory_zencare/gambar/Logo.png" alt="Logo ZenCare" onerror="this.src='../gambar/Logo.png'">
+            <img src="<?= BASE_URL ?>/gambar/Logo.png" alt="Logo ZenCare" onerror="this.src='../gambar/Logo.png'">
             <div>
                 <h1 class="header-kop-title">ZENCARE MEDICAL</h1>
                 <p class="header-kop-sub">Distributor Alat Kesehatan dan Obat Omnichannel</p>

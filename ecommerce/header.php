@@ -300,7 +300,7 @@ $custNotifItems = $isLoggedIn ? zcGetCustomerNotifications($pdo, (int)$_SESSION[
             <!-- Center: Brand Logo (Pharmify Centered Style) -->
             <a href="index.php" class="flex items-center gap-2 sm:gap-2.5 shrink-0 group">
                 <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center overflow-hidden shadow-2xs">
-                    <img src="/inventory_zencare/gambar/Logo.png" alt="ZenCare Logo" class="w-full h-full object-contain rounded-full">
+                    <img src="<?= BASE_URL ?>/gambar/Logo.png" alt="ZenCare Logo" class="w-full h-full object-contain rounded-full">
                 </div>
                 <div class="flex flex-col">
                     <span class="text-lg sm:text-xl font-extrabold tracking-tight text-[#0f2d5a] leading-none">ZenCare</span>
@@ -391,7 +391,7 @@ $custNotifItems = $isLoggedIn ? zcGetCustomerNotifications($pdo, (int)$_SESSION[
     <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-[#f8fafc]">
         <div class="flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center overflow-hidden">
-                <img src="/inventory_zencare/gambar/Logo.png" alt="ZenCare Logo" class="w-full h-full object-contain">
+                <img src="<?= BASE_URL ?>/gambar/Logo.png" alt="ZenCare Logo" class="w-full h-full object-contain">
             </div>
             <span class="text-sm font-extrabold text-[#0f2d5a]">Menu ZenCare</span>
         </div>

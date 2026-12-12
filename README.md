@@ -26,9 +26,9 @@ Aplikasi web **PHP Native (PDO MySQL)** dan **Tailwind CSS** untuk pengelolaan i
 ## Cara Instalasi (Lokal XAMPP)
 
 1. **Letakkan folder project di `htdocs`:**
-   Clone atau rename folder repository ini menjadi `inventory_zencare` di dalam `C:\xampp\htdocs\`:
+   Clone atau ekstrak folder repository ini ke dalam `C:\xampp\htdocs\` (nama folder bebas, `BASE_URL` dideteksi otomatis; contoh `inventory_zencare_clean` atau `inventory_zencare`):
    ```text
-   C:\xampp\htdocs\inventory_zencare
+   C:\xampp\htdocs\inventory_zencare_clean
    ```
 
 2. **Import Database Terbaru:**
@@ -55,9 +55,9 @@ Aplikasi web **PHP Native (PDO MySQL)** dan **Tailwind CSS** untuk pengelolaan i
      ```
    - Alternatifnya, SuperAdmin juga bisa mengisi/mengaktifkan API key langsung dari UI melalui menu **Pengaturan API System** (`admin/pengaturan_api.php`).
 
-4. **Jalankan di Browser:**
-   - **Back-Office / Staff Login:** `http://localhost/inventory_zencare/login.php`
-   - **Toko Online (E-Commerce):** `http://localhost/inventory_zencare/ecommerce/index.php`
+4. **Jalankan di Browser** *(sesuaikan nama folder jika berbeda)*:
+   - **Back-Office / Staff Login:** `http://localhost/inventory_zencare_clean/login.php`
+   - **Toko Online (E-Commerce):** `http://localhost/inventory_zencare_clean/ecommerce/index.php`
 
 ---
 

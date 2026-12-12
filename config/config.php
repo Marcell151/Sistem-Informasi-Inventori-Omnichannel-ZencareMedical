@@ -5,6 +5,28 @@ require_once __DIR__ . '/env_loader.php';
 // Load environmental variables from root workspace directory
 loadEnv(__DIR__ . '/../.env');
 
+// Dynamic BASE_URL detection (mendukung nama folder apapun maupun root domain)
+if (!defined('BASE_URL')) {
+    $envBaseUrl = getenv('BASE_URL');
+    if ($envBaseUrl !== false && trim($envBaseUrl) !== '') {
+        define('BASE_URL', rtrim(trim($envBaseUrl), '/'));
+    } else {
+        $docRoot = isset($_SERVER['DOCUMENT_ROOT']) ? realpath($_SERVER['DOCUMENT_ROOT']) : false;
+        $appRoot = realpath(dirname(__DIR__));
+        $detectedBase = '';
+        if ($docRoot && $appRoot) {
+            $docRootNorm = rtrim(str_replace('\\', '/', $docRoot), '/');
+            $appRootNorm = rtrim(str_replace('\\', '/', $appRoot), '/');
+            if (strcasecmp($appRootNorm, $docRootNorm) === 0) {
+                $detectedBase = '';
+            } elseif (stripos($appRootNorm, $docRootNorm . '/') === 0) {
+                $detectedBase = substr($appRootNorm, strlen($docRootNorm));
+            }
+        }
+        define('BASE_URL', rtrim($detectedBase, '/'));
+    }
+}
+
 // Timezone Configuration (WIB / GMT+7)
 date_default_timezone_set('Asia/Jakarta');
 

@@ -1,9 +1,18 @@
 <?php
 // File: api/get_batch_sn.php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../config/koneksi.php';
 
 header('Content-Type: application/json');
+
+if (!isset($_SESSION['user_id']) || !in_array($_SESSION['role'] ?? '', ['superadmin', 'admin', 'kasir'], true)) {
+    http_response_code(403);
+    echo json_encode(['error' => 'Unauthorized']);
+    exit;
+}
 
 $idVariasi = intval($_GET['id_variasi'] ?? 0);
 

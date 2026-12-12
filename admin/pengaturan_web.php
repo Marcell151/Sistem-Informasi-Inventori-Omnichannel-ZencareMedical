@@ -30,32 +30,48 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $logoPath = $current['logo'];
     $bannerPath = $current['banner_promosi'];
 
+    $allowedImgExt = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
+    $uploadErr = '';
+
     // Handle Logo Upload
     if (isset($_FILES['logo']) && $_FILES['logo']['error'] === UPLOAD_ERR_OK) {
-        $ext = pathinfo($_FILES['logo']['name'], PATHINFO_EXTENSION);
-        $logoName = 'logo_' . time() . '.' . $ext;
-        if (move_uploaded_file($_FILES['logo']['tmp_name'], $uploadDir . $logoName)) {
-            $logoPath = '/inventory_zencare/uploads/cms/' . $logoName;
+        $ext = strtolower(pathinfo($_FILES['logo']['name'], PATHINFO_EXTENSION));
+        if (!in_array($ext, $allowedImgExt, true) || @getimagesize($_FILES['logo']['tmp_name']) === false) {
+            $uploadErr = 'Format file logo harus berupa gambar (JPG, PNG, WEBP, atau GIF).';
+        } else {
+            $logoName = 'logo_' . time() . '.' . $ext;
+            if (move_uploaded_file($_FILES['logo']['tmp_name'], $uploadDir . $logoName)) {
+                $logoPath = BASE_URL . '/uploads/cms/' . $logoName;
+            }
         }
     }
 
     // Handle Banner Upload
-    if (isset($_FILES['banner_promosi']) && $_FILES['banner_promosi']['error'] === UPLOAD_ERR_OK) {
-        $ext = pathinfo($_FILES['banner_promosi']['name'], PATHINFO_EXTENSION);
-        $bannerName = 'banner_' . time() . '.' . $ext;
-        if (move_uploaded_file($_FILES['banner_promosi']['tmp_name'], $uploadDir . $bannerName)) {
-            $bannerPath = '/inventory_zencare/uploads/cms/' . $bannerName;
+    if (!$uploadErr && isset($_FILES['banner_promosi']) && $_FILES['banner_promosi']['error'] === UPLOAD_ERR_OK) {
+        $ext = strtolower(pathinfo($_FILES['banner_promosi']['name'], PATHINFO_EXTENSION));
+        if (!in_array($ext, $allowedImgExt, true) || @getimagesize($_FILES['banner_promosi']['tmp_name']) === false) {
+            $uploadErr = 'Format file banner harus berupa gambar (JPG, PNG, WEBP, atau GIF).';
+        } else {
+            $bannerName = 'banner_' . time() . '.' . $ext;
+            if (move_uploaded_file($_FILES['banner_promosi']['tmp_name'], $uploadDir . $bannerName)) {
+                $bannerPath = BASE_URL . '/uploads/cms/' . $bannerName;
+            }
         }
     }
 
-    try {
-        $stmt = $pdo->prepare("UPDATE pengaturan_web SET nama_toko=?, deskripsi=?, telepon=?, whatsapp=?, alamat=?, email_cs=?, logo=?, banner_promosi=? WHERE id=1");
-        $stmt->execute([$nama, $desc, $telp, $wa, $alamat, $email_cs, $logoPath, $bannerPath]);
-        $msg = "Pengaturan Web CMS berhasil diperbarui.";
-        $msgType = 'success';
-    } catch (Exception $e) {
-        $msg = "Gagal memperbarui: " . $e->getMessage();
+    if ($uploadErr) {
+        $msg = $uploadErr;
         $msgType = 'error';
+    } else {
+        try {
+            $stmt = $pdo->prepare("UPDATE pengaturan_web SET nama_toko=?, deskripsi=?, telepon=?, whatsapp=?, alamat=?, email_cs=?, logo=?, banner_promosi=? WHERE id=1");
+            $stmt->execute([$nama, $desc, $telp, $wa, $alamat, $email_cs, $logoPath, $bannerPath]);
+            $msg = "Pengaturan Web CMS berhasil diperbarui.";
+            $msgType = 'success';
+        } catch (Exception $e) {
+            $msg = "Gagal memperbarui: " . $e->getMessage();
+            $msgType = 'error';
+        }
     }
 }
 
